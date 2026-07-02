@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>たいせつのひ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #fff0f5 0%, #fce4ec 60%, #f8bbd0 100%);
+      font-family: 'Hiragino Kaku Gothic Pro', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+      color: #2C2C2B;
+      padding: 24px 16px 40px;
+    }
+
+    .page-title {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .page-title .emoji { font-size: 36px; }
+    .page-title h1 { font-size: 20px; font-weight: 700; margin-top: 8px; color: #b84870; }
+    .page-title p { font-size: 13px; color: #7D7A75; margin-top: 4px; }
+
+    .card {
+      background: rgba(255,255,255,0.88);
+      border-radius: 20px;
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .card-header .icon { font-size: 24px; }
+    .card-header .info {}
+    .card-header .label {
+      font-size: 11px;
+      color: #b84870;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .card-header .date-str {
+      font-size: 13px;
+      color: #7D7A75;
+      margin-top: 2px;
+    }
+
+    /* Countdown grid */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .count-box {
+      background: linear-gradient(160deg, #fff 0%, #fff0f5 100%);
+      border: 1px solid #f8d7e3;
+      border-radius: 14px;
+      padding: 16px 4px 12px;
+      text-align: center;
+    }
+    .count-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: #c2506e;
+      line-height: 1;
+      display: block;
+    }
+    .count-label {
+      font-size: 10px;
+      color: #7D7A75;
+      margin-top: 6px;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    /* Together days */
+    .together-bar {
+      background: linear-gradient(135deg, #c2506e, #e88fa6);
+      border-radius: 14px;
+      padding: 18px 16px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .together-bar .tl { font-size: 13px; opacity: 0.85; }
+    .together-bar .num { font-size: 36px; font-weight: 700; line-height: 1; }
+    .together-bar .unit { font-size: 14px; opacity: 0.85; margin-left: 4px; }
+
+    /* Section divider */
+    .divider {
+      text-align: center;
+      color: #e88fa6;
+      font-size: 16px;
+      letter-spacing: 10px;
+      margin: 8px 0 4px;
+    }
+
+    /* Next anniversaries */
+    .ann-list {}
+    .ann-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0efed;
+      font-size: 14px;
+    }
+    .ann-item:last-child { border-bottom: none; }
+    .ann-item.past { opacity: 0.38; }
+    .ann-item .ann-name { color: #2C2C2B; font-size: 13px; }
+    .ann-item .ann-date { font-size: 11px; color: #7D7A75; margin-top: 2px; }
+    .ann-item .days-left { font-weight: 700; color: #c2506e; font-size: 14px; white-space: nowrap; margin-left: 8px; }
+    .ann-item.past .days-left { color: #aaa; font-weight: 400; font-size: 12px; }
+
+    /* Message */
+    .message-box {
+      text-align: center;
+      padding: 8px 0 0;
+    }
+    .message-box p {
+      font-size: 16px;
+      color: #b84870;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    .message-box .sub {
+      font-size: 13px;
+      color: #7D7A75;
+      font-weight: 400;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      color: #7D7A75;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #f8d7e3;
+      color: #b84870;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 360px) {
+      .count-number { font-size: 26px; }
+      .together-bar .num { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-title">
+    <div class="emoji">💕</div>
+    <h1>たいせつのひ</h1>
+    <p>2人の大切な日々を刻んで</p>
+  </div>
+
+  <!-- 結婚記念日カード -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">💍</div>
+      <div class="info">
+        <div class="label">Wedding Anniversary ・ 次の記念日まで</div>
+        <div class="date-str">入籍日：2025年7月7日（令和7年7月7日）</div>
+      </div>
+    </div>
+    <div class="countdown-grid">
+      <div class="count-box"><span class="count-number" id="w-days">--</span><span class="count-label">日</span></div>
+      <div class="count-box"><span class="count-number" id="w-hours">--</span><span class="count-label">時間</span></div>
+      <div class="count-box"><span class="count-number" id="w-minutes">--</span><span class="count-label">分</span></div>
+      <div class="count-box"><span class="count-number" id="w-seconds">--</span><span class="count-label">秒</span></div>
+    </div>
+    <div class="together-bar">
+      <div class="tl">入籍から</div>
+      <div><span class="num" id="w-total">--</span><span class="unit">日</span></div>
+    </div>
+  </div>
+
+  <!-- 付き合った記念日カード -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">🌸</div>
+      <div class="info">
+        <div class="label">Couple Anniversary ・ 次の記念日まで</div>
+        <div class="date-str">付き合った日：2024年5月11日</div>
+      </div>
+    </div>
+    <div class="countdown-grid">
+      <div class="count-box"><span class="count-number" id="c-days">--</span><span class="count-label">日</span></div>
+      <div class="count-box"><span class="count-number" id="c-hours">--</span><span class="count-label">時間</span></div>
+      <div class="count-box"><span class="count-number" id="c-minutes">--</span><span class="count-label">分</span></div>
+      <div class="count-box"><span class="count-number" id="c-seconds">--</span><span class="count-label">秒</span></div>
+    </div>
+    <div class="together-bar">
+      <div class="tl">付き合ってから</div>
+      <div><span class="num" id="c-total">--</span><span class="unit">日</span></div>
+    </div>
+  </div>
+
+  <!-- これからの記念日 -->
+  <div class="card">
+    <p class="section-title">♡ これからの記念日 ♡</p>
+    <div class="ann-list" id="ann-list"></div>
+  </div>
+
+  <!-- メッセージ -->
+  <div class="card message-box">
+    <p id="message-text">♥</p>
+    <p class="sub" id="message-sub"></p>
+  </div>
+
+<script>
+  const WEDDING = new Date('2025-07-07T00:00:00');
+  const COUPLE  = new Date('2024-05-11T00:00:00');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function getNextDate(month, day) {
+    const now = new Date();
+    const yr = now.getFullYear();
+    let d = new Date(yr, month - 1, day);
+    if (d <= now) d = new Date(yr + 1, month - 1, day);
+    return d;
+  }
+
+  function setCountdown(prefix, targetDate) {
+    const diff = targetDate - new Date();
+    if (diff <= 0) {
+      ['days','hours','minutes','seconds'].forEach(k => {
+        document.getElementById(prefix + '-' + k).textContent = '00';
+      });
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById(prefix + '-days').textContent    = pad(d);
+    document.getElementById(prefix + '-hours').textContent   = pad(h);
+    document.getElementById(prefix + '-minutes').textContent = pad(m);
+    document.getElementById(prefix + '-seconds').textContent = pad(s);
+  }
+
+  function setTotal(id, fromDate) {
+    const days = Math.floor((new Date() - fromDate) / 86400000);
+    document.getElementById(id).textContent = days >= 0 ? days.toLocaleString() : '0';
+  }
+
+  function buildAnniversaries() {
+    const now = new Date();
+    const list = [
+      { name: '100日記念',   date: new Date('2025-10-15'), tag: '入籍' },
+      { name: '1周年',        date: new Date('2026-07-07'), tag: '入籍' },
+      { name: '付き合い　2周年', date: new Date('2026-05-11'), tag: '付き合い' },
+      { name: '2周年',        date: new Date('2027-07-07'), tag: '入籍' },
+      { name: '付き合い　3周年', date: new Date('2027-05-11'), tag: '付き合い' },
+      { name: '3周年',        date: new Date('2028-07-07'), tag: '入籍' },
+      { name: '5周年',        date: new Date('2030-07-07'), tag: '入籍' },
+    ];
+
+    // Sort by date
+    list.sort((a, b) => a.date - b.date);
+
+    const container = document.getElementById('ann-list');
+    container.innerHTML = '';
+    list.forEach(a => {
+      const diff = Math.floor((a.date - now) / 86400000);
+      const isPast = diff < 0;
+      const m = a.date.getMonth() + 1;
+      const d = a.date.getDate();
+      const yr = a.date.getFullYear();
+      const el = document.createElement('div');
+      el.className = 'ann-item' + (isPast ? ' past' : '');
+      el.innerHTML = `
+        <div>
+          <div class="ann-name">${a.name}<span class="tag">${a.tag}</span></div>
+          <div class="ann-date">${yr}年${m}月${d}日</div>
+        </div>
+        <div class="days-left">${isPast ? '達成済み' : `あと ${diff.toLocaleString()} 日`}</div>
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  const messages = [
+    ['いつもありがとう ♥', '存在してくれてありがとう'],
+    ['きっともっと好きになる ♥', 'まい日が記念日'],
+    ['これからもよろしくね ♥', 'ずっと一緒にいよう'],
+    ['大好き ♥', '会えて良かった'],
+  ];
+
+  function update() {
+    setCountdown('w', getNextDate(7, 7));
+    setCountdown('c', getNextDate(5, 11));
+    setTotal('w-total', WEDDING);
+    setTotal('c-total', COUPLE);
+    buildAnniversaries();
+
+    const idx = Math.floor(Date.now() / 86400000) % messages.length;
+    document.getElementById('message-text').textContent = messages[idx][0];
+    document.getElementById('message-sub').textContent  = messages[idx][1];
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
